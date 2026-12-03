@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="التراث البحري">
+<meta name="theme-color" content="#1c2c4f">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>اختبر معلوماتك عن التراث البحري</title>
+<style>
+@font-face{font-family:"Aref Ruqaa";src:url(fonts/ruqaa700.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url(fonts/plexar400.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url(fonts/plexar700.ttf);font-weight:600 700;font-display:swap}
+/* VOICE: warm, playful, proud — a family game night about the sea
+   IDEA: a page torn from «قاموس البحر» in the agenda — cream paper, rope divider, ink medallions
+   PICTURE: the agenda's own engraved medallion for each word, large, above the question
+   COLOUR and TYPE: the agenda's paper, navy ink and gold rope; Aref Ruqaa titles, Plex Arabic body
+   LAYOUT: one centred card column, progress rope on top, answers stacked, result card with the cover */
+:root{color-scheme:light dark;
+--bg:light-dark(#efe5d2,#0f1f38);--paper:light-dark(#f8f1e3,#16294a);--ink:light-dark(#1c2c4f,#efe5d2);
+--soft:light-dark(#5b6580,#b9c0d3);--gold:light-dark(#a87b2c,#d6ab5c);--line:light-dark(#d9cbb0,#2b4068);
+--ok:light-dark(#2f6f4f,#7fcca2);--okbg:light-dark(#e3efe5,#173a2e);--no:light-dark(#a3412f,#ef9a86);--nobg:light-dark(#f6e1da,#3d2224)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;min-height:100vh;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:640px;margin:0 auto;padding:clamp(18px,4vw,40px) 16px 40px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,36px);box-shadow:0 14px 40px -24px rgba(20,30,60,.45)}
+h1,h2{font-family:"Aref Ruqaa",serif;font-weight:700;line-height:1.15;margin:0;text-wrap:balance;color:var(--ink)}
+h1{font-size:clamp(34px,7vw,50px)}h2{font-size:clamp(28px,5.5vw,38px)}
+.sub{color:var(--soft);margin:.4em 0 0}
+.rope{height:14px;margin:18px auto;max-width:420px;background:repeating-linear-gradient(115deg,var(--gold) 0 3px,transparent 3px 7px);border-radius:7px;opacity:.85;position:relative}
+.rope::after{content:"";position:absolute;inset:-6px calc(50% - 13px);border-radius:50%;background:var(--paper);border:2px solid var(--gold)}
+.center{text-align:center}
+.start .medals{display:flex;justify-content:center;margin:22px 0 6px}
+.start .medals img{width:clamp(64px,17vw,96px);height:auto;margin-inline:-9px;border-radius:50%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.15))}
+.start p{max-width:46ch;margin-inline:auto}
+button{font:inherit;cursor:pointer;border:0}
+.btn{background:var(--ink);color:var(--paper);font-weight:700;padding:13px 34px;border-radius:999px;min-height:48px;font-size:18px;margin-top:14px}
+.btn:hover{filter:brightness(1.12)}.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:15px;margin-bottom:8px}
+.top b{color:var(--ink)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:22px}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .4s ease}
+.medal{display:block;width:clamp(110px,30vw,150px);height:auto;margin:0 auto 14px;border-radius:50%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:clamp(110px,30vw,150px);aspect-ratio:1;margin:0 auto 14px;border-radius:50%;border:2px solid var(--ink);background:light-dark(#efe4cc,#1e3560);font-family:"Aref Ruqaa",serif;font-size:clamp(26px,7vw,36px);color:var(--ink)}
+.qwrap{text-align:center}
+.q{font-size:clamp(21px,4.6vw,26px);font-weight:700;line-height:1.5;margin:0 0 20px;text-wrap:balance}
+.opts{display:grid;gap:10px}
+.opt{width:100%;text-align:start;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;min-height:52px;font-size:17px;display:flex;gap:12px;align-items:center;transition:background .15s,border-color .15s}
+.opt:hover:not([disabled]){border-color:var(--gold);background:light-dark(#f1e6cf,#1c3257)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:14px;font-weight:700;opacity:.75}
+.opt[disabled]{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}
+.opt.no{border-color:var(--no);background:var(--nobg);color:var(--no)}
+.fb{margin-top:18px;padding:14px 16px;border-radius:12px;background:light-dark(#efe4cc,#1e3560);text-align:start;display:none}
+.fb.show{display:block;animation:up .3s ease}
+.fb strong{display:block;font-size:18px;margin-bottom:2px}
+.fb strong.ok{color:var(--ok)}.fb strong.no{color:var(--no)}
+.fb small{display:block;color:var(--soft);font-size:14px;margin-top:6px}
+.nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.next,.prev{display:none}.next.show,.prev.show{display:block}.fb.still{animation:none}
+.res{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:24px;align-items:center;text-align:start}
+.res .cov{width:100%;border-radius:6px;box-shadow:0 12px 26px -10px rgba(0,0,0,.45);transform:rotate(-3deg)}
+.score{font-family:"Aref Ruqaa",serif;font-size:clamp(56px,14vw,84px);line-height:1;color:var(--gold)}
+.rank{font-size:22px;font-weight:700;margin:6px 0 4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.review{margin-top:26px;border-top:1px dashed var(--line);padding-top:16px}
+.review h3{font-size:18px;margin:0 0 8px}
+.review li{margin-bottom:8px;font-size:15px}.review li b{color:var(--ok)}
+.review ol{padding-inline-start:22px;margin:0}
+.note{font-size:14px;color:var(--soft)}
+footer{text-align:center;color:var(--soft);font-size:14px;margin-top:22px}
+footer b{font-family:"Aref Ruqaa",serif;font-size:18px;color:var(--ink);font-weight:700}
+.hide{display:none!important}
+.art{display:block;width:100%;max-width:460px;max-height:42vh;object-fit:contain;margin:0 auto 16px;border-radius:10px;border:1px solid var(--line);background:#e9dcc0;box-shadow:0 10px 24px -16px rgba(20,30,60,.5)}
+.hero{position:relative;width:100%;max-width:620px;height:min(30vh,300px);margin:20px auto 4px;border-radius:12px;border:1px solid var(--line);overflow:hidden;background:#e9dcc0;box-shadow:0 12px 28px -18px rgba(20,30,60,.55)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease;transform:scale(1.02)}
+.hero img.on{opacity:1;animation:kb 7s ease-out forwards}
+.hero .dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:2}
+.hero .dots i{width:7px;height:7px;border-radius:50%;background:rgba(28,44,79,.3);transition:background .4s}.hero .dots i.on{background:#1c2c4f}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.09)}}
+@media(min-width:1000px){.art{max-width:100%;max-height:52vh}}
+
+.qr{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);background:light-dark(#fffaf0,#1b3155);border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;text-align:start;width:max-content;max-width:100%}
+.qr img{width:120px;height:120px;flex:none;border-radius:6px;background:#fffaf0;padding:4px}
+.qr>span{display:flex;flex-direction:column;line-height:1.35}.qr b{font-size:18px}.qr span[dir]{font-weight:700;color:var(--gold);font-size:17px}.qr small{color:var(--soft);font-size:14px;margin-top:2px}
+.qs{margin:24px auto 0}
+.side{display:flex;flex-direction:column;align-items:center;gap:18px}
+.qe{flex-direction:column;text-align:center;padding:12px}.qe>span{align-items:center}.qe img{width:140px;height:140px}
+
+.nm{display:flex;flex-direction:column;gap:6px;max-width:440px;margin:18px auto 0;text-align:start;font-weight:600}
+.nm input{font:inherit;font-size:19px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:light-dark(#fffaf0,#0f1f38);color:var(--ink);min-height:52px;-webkit-user-select:text;user-select:text}
+.nm input:focus{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.err{color:var(--no);font-weight:600;margin:8px 0 0}
+.board{margin-top:26px;text-align:start;border-top:1px dashed var(--line);padding-top:18px}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.bh h3{font-family:"Aref Ruqaa",serif;font-size:28px;margin:0;-webkit-touch-callout:none}
+.tabs{display:flex;gap:6px}
+.tab{background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;min-height:40px;font-size:15px;font-weight:600}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 14px;border-radius:12px;background:light-dark(#f1e7d2,#1b3155)}
+.row .p{font-weight:700;text-align:center;color:var(--soft)}
+.row:nth-child(1) .p{color:#b8892e;font-size:20px}.row:nth-child(2) .p{color:#8e99a8;font-size:19px}.row:nth-child(3) .p{color:#a8683a;font-size:18px}
+.row .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .s{font-weight:700;color:var(--gold);white-space:nowrap}.row .t{color:var(--soft);font-size:14px;white-space:nowrap;min-width:4.5em;text-align:end}
+.row.me{outline:2.5px solid var(--gold);background:light-dark(#f7e9c6,#2a3f5f)}
+.empty{color:var(--soft);padding:10px 0}
+.off{font-size:13px;margin-top:8px}.clr .code{font:inherit;font-size:16px;width:9em;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);-webkit-user-select:text;user-select:text}.clr{flex-wrap:wrap}.clr .msg{color:var(--no);font-weight:600}
+.place{font-weight:700;font-size:18px;color:var(--gold);margin:4px 0 0}
+.clr{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:15px}
+.clr button{border:1.5px solid var(--no);color:var(--no);background:transparent;border-radius:999px;padding:6px 14px;min-height:40px;font-weight:600}
+.clr button.no2{border-color:var(--line);color:var(--ink)}
+
+.tr{display:flex;align-items:center;gap:14px}
+.rst{display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;min-height:44px;font-size:15px;font-weight:600}
+.rst:hover{border-color:var(--gold)}.rst:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.lvls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.lv{background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:16px 10px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .15s,border-color .15s}
+.lv:hover{border-color:var(--gold);transform:translateY(-2px)}.lv:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.lv .st{color:var(--gold);font-size:20px;letter-spacing:2px}.lv b{font-family:"Aref Ruqaa",serif;font-size:30px;line-height:1.1}.lv small{color:var(--soft);font-size:14px;line-height:1.4}
+.lv .best{font-size:13px;color:var(--ok);min-height:1em}
+.lvtag{color:var(--gold)!important}
+@media(max-width:480px){.lvls{grid-template-columns:1fr}.lv{min-height:84px}}
+@media(min-width:760px){main{max-width:760px}body{font-size:19px}.opt{font-size:20px;min-height:64px;padding:14px 20px}.opt .k{width:36px;height:36px;font-size:16px}.q{font-size:30px}.btn{font-size:21px;padding:16px 44px;min-height:58px}}
+@media(min-width:1000px){main{max-width:1040px;padding-top:32px}
+ #play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:40px;align-items:start}
+ #play .top,#play .bar{grid-column:1/-1}
+ #play .qwrap{grid-column:1;grid-row:3/6;align-self:center;position:sticky;top:20px}
+ #play .opts,#play .fb,#play .nav{grid-column:2}
+ .medal,.badge{width:200px}.badge{font-size:44px}.q{font-size:32px}
+ .res{grid-template-columns:minmax(0,1fr) 220px}.start .medals img{width:120px}}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){.res{grid-template-columns:1fr;text-align:center}.res .cov{width:140px;margin:0 auto}.acts{justify-content:center}}
+</style>
+</head>
+<body>
+<main>
+  <section id="start" class="card start center">
+    <h1>اختبر معلوماتك عن التراث البحري</h1>
+    <p class="sub">ثلاثة مستويات من صفحات «حديث السندباد ، تقويم ٢٠٢٧»</p>
+    <div class="hero" id="hero" aria-hidden="true"></div>
+    <div class="rope" aria-hidden="true"></div>
+    <p>من النوخذة إلى الطوّاش، ومن الدشّة إلى القفّال: كم تعرف من لغة أهل البحر في الكويت؟ اكتب اسمك واختر المستوى، وفي كل جولة خمسة أسئلة. الأعلى نتيجة والأسرع يتصدّر اللوحة.</p>
+    <label class="nm" for="name"><span>اسم اللاعب</span><input id="name" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="اكتب اسمك لتدخل لوحة المتصدرين"></label>
+    <p class="err hide" id="nmErr">اكتب اسمك أولاً، ثم اختر المستوى</p>
+    <div class="lvls" id="lvls"></div>
+    <div class="board" id="sboard"></div>
+    <a class="qr qs" href="https://www.instagram.com/darshira.kw/" target="_blank" rel="noopener"><img src="img/qr.svg" alt="رمز QR لحساب دار شراع على إنستغرام"><span><b>تابعنا على إنستغرام</b><span dir="ltr">@darshira.kw</span><small>امسح الرمز بكاميرا جوالك</small></span></a>
+  </section>
+
+  <section id="play" class="card hide" aria-live="polite">
+    <div class="top"><span><b id="lvn" class="lvtag"></b> · السؤال <b id="qn">1</b> من <span id="qt">5</span></span><span class="tr"><span>النقاط: <b id="pts">0</b></span><button class="rst" id="rst" aria-label="إعادة من البداية"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>إعادة</button></span></div>
+    <div class="bar"><i id="prog" style="width:0"></i></div>
+    <div class="qwrap">
+      <div id="pic"></div>
+      <p class="q" id="qtext"></p>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb"></div>
+    <div class="nav"><button class="btn ghost prev" id="prev">السؤال السابق</button><button class="btn next" id="next">السؤال التالي</button></div>
+  </section>
+
+  <section id="end" class="card hide">
+    <div class="res">
+      <div>
+        <div class="score"><span id="final">0</span><small style="font-size:.45em"> / <span id="ft">5</span></small></div>
+        <p class="rank" id="rank"></p>
+        <p class="note" id="rankNote"></p>
+        <p class="place" id="place"></p>
+        <div class="acts">
+          <button class="btn" id="again">العب المستوى مرة أخرى</button>
+          <button class="btn ghost" id="up">المستوى التالي</button>
+          <button class="btn ghost" id="home">اختر مستوى</button>
+          <button class="btn ghost" id="copy">انسخ نتيجتي</button>
+        </div>
+      </div>
+      <div class="side"><img class="cov" src="img/cover.jpg" alt="غلاف حديث السندباد ، تقويم ٢٠٢٧"><a class="qr qe" href="https://www.instagram.com/darshira.kw/" target="_blank" rel="noopener"><img src="img/qr.svg" alt="رمز QR لحساب دار شراع على إنستغرام"><span><b>تابعنا على إنستغرام</b><span dir="ltr">@darshira.kw</span><small>امسح الرمز بكاميرا جوالك</small></span></a></div>
+    </div>
+    <div class="board" id="eboard"></div>
+    <div class="review"><h3>راجع إجاباتك</h3><ol id="rev"></ol></div>
+  </section>
+
+  <footer><b>دار شراع</b><br>الأسئلة مأخوذة من «حديث السندباد ، تقويم ٢٠٢٧»</footer>
+</main>
+<script>
+{
+const LV={
+easy:{name:'سهل',d:'أهل السفينة وأدواتها',q:[
+ {pg:'131',q:'«ربّان السفينة وصاحب القرار فيها» يُسمّى:',a:'النوخذة',w:['السيب','النهّام','القلاف'],x:'النوخذة ربّان السفينة وصاحب القرار فيها.'},
+ {pg:'161',q:'من هو «النهّام»؟',a:'مغنّي السفينة الذي يرفع همم البحّارة',w:['صانع السفن الخشبية','تاجر اللؤلؤ','ربّان السفينة'],x:'النهّام مغنّي السفينة الذي يرفع همم البحّارة بالنهمة.'},
+ {pg:'109',q:'«تاجر اللؤلؤ الذي يشتريه من سفن الغوص» هو:',a:'الطوّاش',w:['النوخذة','الغيص','القلاف'],x:'الطوّاش تاجر اللؤلؤ الذي يشتريه من سفن الغوص.'},
+ {pg:'081',q:'«الغوّاص الذي ينزل إلى القاع بحثاً عن المحار» يُسمّى:',a:'الغيص',w:['السيب','الطوّاش','النهّام'],x:'الغيص هو الغوّاص الذي ينزل إلى القاع بحثاً عن المحار.'},
+ {pg:'051',q:'من هو «القلاف»؟',a:'صانع السفن الخشبية وأستاذ الحرفة',w:['الغوّاص الذي يبحث عن المحار','مغنّي السفينة','تاجر اللؤلؤ'],x:'القلاف صانع السفن الخشبية وأستاذ الحرفة.'},
+ {pg:'091',q:'ما هو «الدقل»؟',a:'صاري السفينة الذي يُعلّق عليه الشراع',w:['ثقل يُربط بقدم الغوّاص','سلّة يجمع فيها الغوّاص المحار','مجداف السفينة'],x:'الدقل صاري السفينة الذي يُعلّق عليه الشراع.'},
+ {pg:'089',q:'لماذا يُربط «الحجر» بقدم الغوّاص؟',a:'ليهبط بالغوّاص سريعاً إلى القاع',w:['ليحميه من الأسماك','ليعرف السيب مكانه','ليجمع فيه المحار'],x:'الحجر ثقل يُربط بالقدم ليهبط بالغوّاص سريعاً.'},
+ {pg:'063',q:'ماذا تعني «الدشّة»؟',a:'خروج سفن الغوص إلى البحر في بداية الموسم',w:['عودة سفن الغوص في نهاية الموسم','بيع اللؤلؤ للطوّاش','غناء رفع الشراع'],x:'الدشّة خروج سفن الغوص إلى البحر في بداية الموسم.'},
+ {pg:'115',q:'ما اسم عودة سفن الغوص إلى الديار في نهاية الموسم؟',a:'القفّال',w:['الدشّة','اليامال','النهمة'],x:'القفّال عودة سفن الغوص إلى الديار في نهاية الموسم.'},
+ {pg:'121',q:'«النهمة» هي:',a:'مواويل النهّام',w:['غناء التجديف','سلّة الغوّاص','ريح الشتاء'],x:'النهمة مواويل النهّام، يرفع بها همم البحّارة.'},
+ {pg:'013',q:'أكمل المثل: «كل هوا وله …»',a:'شراع',w:['بحّار','بندر','مجداف'],x:'«كل هوا وله شراع»: لكل ريح شراعها المناسب، ولكل موقف أسلوبه.'},
+ {pg:'017',q:'ماذا كانت السفن الكويتية تحمل إلى الهند؟',a:'التمر واللؤلؤ',w:['الأرز والتوابل','خشب الساج','الحبال والأقمشة'],x:'كانت السفن تحمل التمر واللؤلؤ، وتعود بالأرز والتوابل والأقمشة والحبال وخشب الساج.'},
+ {pg:'153',q:'«أربعون يوماً هي قلب الشتاء وأشدّه برداً» تُسمّى:',a:'المربعانية',w:['الشبط','العقارب','البوارح'],x:'المربعانية (أربعينية الشتاء) من ٧ ديسمبر إلى ١٤ يناير، قلب الشتاء وأشدّه برداً.'},
+ {pg:'141',q:'مع طلوع أيّ نجم ينكسر الحرّ؟',a:'سهيل',w:['الثريا','الجوزاء','المرزم'],x:'السهيلي ريح جنوبية تهبّ مع طلوع سهيل، ومعها ينكسر الحرّ.'}
+]},
+normal:{name:'متوسط',d:'الغوص والفنون والسفر',q:[
+ {pg:'083',q:'ما عمل «السيب» على سفينة الغوص؟',a:'يبقى على ظهر السفينة ويسحب الغوّاص بالحبل',w:['ينزل إلى القاع ليجمع المحار','يغنّي للبحّارة ليرفع هممهم','يشتري اللؤلؤ من سفن الغوص'],x:'السيب يبقى على ظهر السفينة ويسحب الغوّاص بالحبل.'},
+ {pg:'085',q:'بماذا يسدّ الغوّاص أنفه تحت الماء؟',a:'الفطام',w:['الديين','الحجر','الدقل'],x:'الفطام ملقط صغير يسدّ به الغوّاص أنفه تحت الماء.'},
+ {pg:'085',q:'سلّة من الحبال يجمع فيها الغوّاص المحار، ما اسمها؟',a:'الديين',w:['الفطام','الزبيل','الحجر'],x:'الديين سلّة من الحبال يجمع فيها الغوّاص المحار.'},
+ {pg:'095',q:'«اليامال» من فنون البحر، وهو:',a:'غناء التجديف',w:['غناء رفع الشراع','مواويل النهّام','سهرات الساحل بالطبول'],x:'اليامال غناء التجديف.'},
+ {pg:'103',q:'ما اسم الغناء الذي يرافق رفع الشراع؟',a:'الخطفة',w:['اليامال','الفجري','النهمة'],x:'الخطفة غناء رفع الشراع.'},
+ {pg:'069',q:'أشهر فنون البحر، يؤدّيه البحّارة في سهراتهم على الساحل بالطبول والتصفيق والمواويل:',a:'الفجري',w:['اليامال','الخطفة','الدشّة'],x:'أشهر الفنون البحرية الفجري، يؤدّيه البحّارة في سهراتهم على الساحل.'},
+ {pg:'004',q:'ما الذي يحمي «النقعة»، مرسى السفن في الكويت القديمة، من الموج؟',a:'البلط',w:['الدقل','الفريج','السيف'],x:'النقعة مرسى السفن في الكويت القديمة، يحميه البلط من الموج.'},
+ {pg:'019',q:'أيّ ميناء هندي كان سوقاً كبيرة لتجارة اللؤلؤ، وأقام فيه تجّار من الكويت والخليج؟',a:'بومباي',w:['كاليكوت','كراتشي','مسقط'],x:'كانت بومباي سوقاً كبيرة لتجارة اللؤلؤ والبضائع، وفيها أقام تجّار من الكويت والخليج وكان لهم وكلاء.'},
+ {pg:'065',q:'خشب الساج الذي تُبنى منه السفن، من أين كان يُحمَّل؟',a:'كاليكوت وموانئ مليبار',w:['بومباي','كراتشي','البصرة'],x:'من كاليكوت وموانئ مليبار في الجنوب كان يُحمَّل خشب الساج والحبال المصنوعة من ليف النارجيل.'},
+ {pg:'129',q:'ما أشهر سفن الكويت وأكبرها في رحلات «السفر» الطويلة؟',a:'البوم',w:['الشوعي','البقارة','الجالبوت'],x:'البوم سفينة السفر الكبرى، أشهر سفن الكويت وأكبرها في رحلات السفر الطويلة.'},
+ {pg:'143',q:'أيّ ريح كانت تحمل السفن في الذهاب إلى الهند؟',a:'الأزيب',w:['البوارح','السهيلي','السرايات'],x:'كانت السفن تُبحر مع رياح الأزيب إلى الهند وشرق أفريقيا.'},
+ {pg:'077',q:'رياح شمالية غربية حارّة مغبرة تهيج أمواج الخليج نحو ٤٠ يوماً في الصيف:',a:'البوارح',w:['الكوس','السهيلي','المربعانية'],x:'البوارح (البارح الكبير) من ٦ يونيو إلى ١٦ يوليو تقريباً.'},
+ {pg:'079',q:'كم كان يستمر «الغوص الكبير» تقريباً؟',a:'نحو أربعة أشهر',w:['نحو شهر','نحو أسبوعين','نحو ثمانية أشهر'],x:'الغوص الكبير، الموسم الرئيسي، من مايو إلى أواخر سبتمبر تقريباً: نحو أربعة أشهر في الهيرات البعيدة.'},
+ {pg:'011',q:'كم كانت تستغرق رحلة السفر إلى الهند تقريباً؟',a:'نحو ستة أشهر',w:['نحو شهر','نحو سنتين','نحو أسبوعين'],x:'رحلة الهند نحو ستة أشهر، ورحلة شرق أفريقيا نحو تسعة أشهر.'}
+]},
+hard:{name:'صعب',d:'الرياح والنجوم والمواسم',q:[
+ {pg:'041',q:'أيّ ريح هي أساس تسمية سائر الرياح عند البحّارة؟',a:'الشمال',w:['الأزيب','الكوس','السهيلي'],x:'الشمال، الريح الشمالية الغربية السائدة على مدار السنة، أساس تسمية سائر الرياح عند البحّارة.'},
+ {pg:'041',q:'ريح رطبة تحتمي منها السفن قرب السواحل، من منتصف يوليو إلى نهاية أكتوبر:',a:'الكوس',w:['البوارح','السمّوم','الشمال'],x:'الكوس ريح جنوبية رطبة تحتمي منها السفن قرب السواحل.'},
+ {pg:'163',q:'رياح موسمية عاتية يُغلق خلالها السفر إلى الهند:',a:'البرصات',w:['السرايات','الأزيب','العقارب'],x:'البرصات رياح موسمية عاتية في ذروة الرياح الموسمية في المحيط صيفاً، يُغلق خلالها السفر إلى الهند.'},
+ {pg:'039',q:'عواصف رعدية ليلية متفرقة في الربيع، يتجنّبها أهل البحر بالبقاء في المرفأ:',a:'السرايات',w:['البوارح','البرصات','الكوس'],x:'السرايات تهبّ في الربيع حتى ظهور الثريا، فيبقى أهل البحر في المرفأ.'},
+ {pg:'089',q:'غوص تمهيدي قصير في أبريل قبل الموسم الكبير:',a:'الخانجية',w:['الردّة','الرديدة','القفّال'],x:'الخانجية (الباكورة) غوص تمهيدي قصير، نحو شهر، قبل الموسم الكبير.'},
+ {pg:'097',q:'غوص قصير في المياه القريبة في أكتوبر، بعد القفّال:',a:'الردّة',w:['الخانجية','الدشّة','البوارح'],x:'الردّة غوص قصير بعد القفّال في المياه القريبة.'},
+ {pg:'099',q:'ما اسم آخر غوص قصير في السنة، في نوفمبر؟',a:'الرديدة',w:['الردّة','الخانجية','القفّال'],x:'الرديدة آخر غوص قصير في السنة.'},
+ {pg:'115',q:'بماذا كانت تُعلَن نهاية الغوص في «القفّال»؟',a:'بطلقات أمير الغوص الثلاث',w:['بغناء النهّام على الساحل','بإنزال الأشرعة كلها','بطلوع نجم سهيل'],x:'القفّال نهاية الغوص: طلقات أمير الغوص الثلاث، وعودة السفن، واحتفال الأهالي.'},
+ {pg:'141',q:'لا يُبحر النواخذة من الشط في الشتاء حتى «يصفّوا …»',a:'الأحيمر',w:['الثريا','سهيل','المرزم'],x:'طلوع الأحيمر نجم الشتاء الأحمر، تهبّ معه رياح خطرة، فلا يُبحر النواخذة من الشط حتى «يصفّوا الأحيمر».'},
+ {pg:'141',q:'لماذا كان من فاته الموسم يترك سفينته في الهند؟',a:'خوفاً من رياح غيوب الثريا',w:['لانتظار موسم الغوص','لإصلاحها عند القلاف','لبيعها للطوّاش'],x:'تغيب الثريا نحو ٤٠ يوماً، ورياح «غيوب الثريا» خطرة على السفن العائدة من الهند.'},
+ {pg:'043',q:'من أين كانت سفن السفر تحمّل التمر قبل إبحارها إلى الهند؟',a:'شط العرب',w:['بومباي','عدن','زنجبار'],x:'السفر: تحميل التمر من شط العرب، ثم الإبحار مع رياح الأزيب إلى الهند وشرق أفريقيا.'},
+ {pg:'012',q:'كم كانت تستغرق رحلة شرق أفريقيا تقريباً؟',a:'نحو تسعة أشهر',w:['نحو ثلاثة أشهر','نحو ستة أشهر','نحو سنتين'],x:'رحلة الهند نحو ستة أشهر، وشرق أفريقيا نحو تسعة أشهر.'},
+ {pg:'035',q:'على أيّ بوم كويتي أبحر آلن فيليرز من عدن إلى زنجبار ثم إلى الكويت، وكتب «أبناء السندباد»؟',a:'بيان',w:['فتح الخير','نور البر والبحر','المهلب'],x:'أبحر فيليرز على البوم الكويتي «بيان» من عدن إلى زنجبار ثم إلى الكويت، وكتب عن الرحلة «أبناء السندباد».'},
+ {pg:'141',q:'نجم ذروة القيظ وبداية رياح الكوس الرطبة (١٦ يوليو):',a:'الجوزاء الثانية',w:['التويبع','طلوع الثريا','الجبهة'],x:'الجوزاء الثانية (الهنعة): ذروة القيظ وبداية رياح الكوس الرطبة.'}
+]}};
+const N=5,K=['أ','ب','ج','د'],$=id=>document.getElementById(id);
+let deck=[],i=0,score=0,log=[],cur='easy';const ORDER=['easy','normal','hard'],STARS={easy:'★',normal:'★★',hard:'★★★'};
+const getBest=k=>{try{return +localStorage.getItem('best5_'+k)||0}catch(e){return 0}},setBest=(k,v)=>{try{if(v>getBest(k))localStorage.setItem('best5_'+k,v)}catch(e){}};
+function drawLv(){$('lvls').innerHTML=ORDER.map(k=>`<button class="lv" data-k="${k}"><span class="st">${STARS[k]}</span><b>${LV[k].name}</b><small>${LV[k].d}</small><span class="best">${getBest(k)?'أفضل نتيجة: '+getBest(k)+' / 5':''}</span></button>`).join('');[...$('lvls').children].forEach(b=>b.onclick=()=>begin(b.dataset.k))}
+const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a};
+const show=id=>['start','play','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+function begin(k){const nm=$('name').value.trim();if(!nm){$('nmErr').classList.remove('hide');$('name').focus();$('name').scrollIntoView({block:'center'});return}$('nmErr').classList.add('hide');if(k)cur=k;t0=Date.now();$('lvn').textContent=LV[cur].name;deck=shuffle(LV[cur].q).slice(0,N).map(it=>({...it,opts:shuffle([it.a,...it.w]),pick:null}));i=0;score=0;log=[];$('qt').textContent=N;show('play');render();window.scrollTo({top:0})}
+
+const BKEY='dar_shira_board_v1';
+const loadB=()=>{try{const b=JSON.parse(localStorage.getItem(BKEY));if(b&&b.easy)return b}catch(e){}return{easy:[],normal:[],hard:[]}};
+const saveB=b=>{try{localStorage.setItem(BKEY,JSON.stringify(b))}catch(e){}};
+const sortB=a=>a.sort((x,y)=>y.s-x.s||x.t-y.t||x.d-y.d);
+const fmtT=t=>t>=60?Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' د':t+' ث';
+let boardTab='easy',lastId=null,t0=0;
+const API='/api/scores',QKEY='dar_shira_queue_v1',RB={easy:null,normal:null,hard:null};
+const loadQ=()=>{try{return JSON.parse(localStorage.getItem(QKEY))||[]}catch(e){return[]}},saveQ=q=>{try{localStorage.setItem(QKEY,JSON.stringify(q))}catch(e){}};
+async function fetchBoard(lv){try{const r=await fetch(API+'?lv='+lv,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();RB[lv]=j.top;return true}catch(e){return false}}
+async function flushQ(){let q=loadQ(),left=[],res=null;for(const e of q){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(e)});if(r.status===429||r.status>=500){left.push(e);continue}const j=await r.json();if(r.ok){RB[e.lv]=j.top;if(e.id===lastId)res=j}}catch(err){left.push(e)}}saveQ(left);return res}
+function drawBoard(el,lv,withTabs,noFetch){
+  const online=RB[lv]!==null,b=loadB(),rows=online?RB[lv].slice(0,10):sortB(b[lv]).slice(0,10);
+  el.innerHTML=`<div class="bh"><h3>لوحة المتصدرين</h3>${withTabs?'<div class="tabs">'+ORDER.map(k=>`<button class="tab" data-k="${k}" aria-pressed="${k===lv}">${LV[k].name}</button>`).join('')+'</div>':'<span class="note">المستوى '+LV[lv].name+'</span>'}</div>`+
+   (rows.length?'<ol class="rows">'+rows.map(()=>'<li class="row"><span class="p"></span><span class="n"></span><span class="s"></span><span class="t"></span></li>').join('')+'</ol>':'<p class="empty">لا توجد نتائج بعد. كن أول المتصدرين!</p>')+(online?'':'<p class="note off">تعرض اللوحة نتائج هذا الجهاز فقط حتى يعود الاتصال.</p>')+'<div class="clr hide"></div>';
+  el.querySelectorAll('.row').forEach((r,j)=>{const e=rows[j];r.children[0].textContent=j+1;r.children[1].textContent=e.n;r.children[2].textContent=e.s+' / '+N;r.children[3].textContent=fmtT(e.t);if(e.id===lastId)r.classList.add('me')});
+  el.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{boardTab=t.dataset.k;drawBoard(el,boardTab,true)});
+  const h3=el.querySelector('h3');let lp;
+  h3.addEventListener('pointerdown',()=>{lp=setTimeout(()=>askClear(el,lv,withTabs),3000)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>h3.addEventListener(ev,()=>clearTimeout(lp)));
+  if(!noFetch)fetchBoard(lv).then(ok=>{if(ok&&el.isConnected&&!el.querySelector('.clr:not(.hide)'))drawBoard(el,lv,withTabs,true)});
+}
+function askClear(el,lv,withTabs){
+  const c=el.querySelector('.clr');c.classList.remove('hide');
+  c.innerHTML=`<span>مسح لوحة المستوى ${LV[lv].name}؟</span><input class="code" type="password" inputmode="numeric" placeholder="الرمز السري" autocomplete="off"><button class="yes">امسح</button><button class="no2">إلغاء</button><span class="msg"></span>`;
+  const inp=c.querySelector('.code');inp.focus();
+  c.querySelector('.yes').onclick=async()=>{
+    const m=c.querySelector('.msg');m.textContent='…';
+    try{const r=await fetch(API+'?lv='+lv,{method:'DELETE',headers:{'x-admin-code':inp.value}});
+      if(r.status===401){m.textContent='الرمز غير صحيح';return}if(!r.ok)throw 0;
+      RB[lv]=[];const b=loadB();b[lv]=[];saveB(b);drawBoard(el,lv,withTabs,true);drawLv()}
+    catch(e){m.textContent='تعذّر المسح، تأكد من الاتصال'}};
+  c.querySelector('.no2').onclick=()=>c.classList.add('hide');
+}
+function goHome(){ $('name').value='';$('nmErr').classList.add('hide');lastId=null;drawLv();drawBoard($('sboard'),boardTab,true);show('start');window.scrollTo({top:0}) }
+
+const HERO=[['004','50% 60%'],['063','50% 55%'],['013','50% 45%'],['051','50% 50%'],['089','50% 30%'],['115','50% 60%'],['103','50% 55%'],['077','50% 60%'],['019','50% 50%'],['153','50% 55%'],['069','50% 50%'],['141','50% 40%']];
+{const el=$('hero');el.innerHTML=HERO.map(([p,o],j)=>`<img src="img/w/${p}.jpg" alt="" style="object-position:${o}"${j?' loading="lazy"':''}>`).join('')+'<div class="dots">'+HERO.map(()=>'<i></i>').join('')+'</div>';
+ const ims=[...el.querySelectorAll('img')],ds=[...el.querySelectorAll('.dots i')];let h=0;
+ const go=n=>{ims[h].classList.remove('on');ds[h].classList.remove('on');h=(n+ims.length)%ims.length;const im=ims[h];im.classList.remove('on');void im.offsetWidth;im.classList.add('on');ds[h].classList.add('on')};
+ go(0);setInterval(()=>{if(!$('start').classList.contains('hide')&&!document.hidden)go(h+1)},5000);}
+const answered=()=>deck.filter(d=>d.pick!==null).length;
+function render(){
+  const it=deck[i],done=it.pick!==null;
+  $('qn').textContent=i+1;$('pts').textContent=score;$('prog').style.width=(answered()/N*100)+'%';
+  $('pic').innerHTML=`<img class="art" src="img/w/${it.pg}.jpg" alt="رسمة من حديث السندباد">`;
+  $('qtext').textContent=it.q;
+  $('opts').innerHTML=it.opts.map((o,j)=>`<button class="opt"><span class="k">${K[j]}</span><span></span></button>`).join('');
+  [...$('opts').children].forEach((b,j)=>{b.lastChild.textContent=it.opts[j];b.onclick=()=>pick(b,it.opts[j])});
+  $('fb').className='fb';$('fb').innerHTML='';
+  $('next').classList.toggle('show',done);$('prev').classList.toggle('show',i>0);
+  $('next').textContent=i===N-1?'اعرض نتيجتي':'السؤال التالي';
+  if(done)mark(false);else $('opts').firstChild.focus({preventScroll:true});
+}
+function mark(anim){
+  const it=deck[i],good=it.pick===it.a;
+  [...$('opts').children].forEach(b=>{b.disabled=true;const t=b.lastChild.textContent;if(t===it.a)b.classList.add('ok');else if(t===it.pick)b.classList.add('no')});
+  $('fb').innerHTML=`<strong class="${good?'ok':'no'}">${good?'أحسنت!':'ليست هذه.'}</strong><span></span><small>من «حديث السندباد ، تقويم ٢٠٢٧»</small>`;
+  $('fb').children[1].textContent=it.x;
+  $('fb').className='fb show'+(anim?'':' still');$('next').classList.add('show');
+}
+function pick(btn,val){
+  const it=deck[i];if(it.pick!==null)return;
+  it.pick=val;if(val===it.a)score++;
+  $('pts').textContent=score;$('prog').style.width=(answered()/N*100)+'%';
+  mark(true);$('next').focus({preventScroll:true});
+}
+function nextQ(){if(deck[i].pick===null)return;if(++i<N)render();else{log=deck.map(d=>({q:d.q,a:d.a,good:d.pick===d.a}));finish()}}
+function prevQ(){if(i>0){i--;render()}}
+function finish(){
+  setBest(cur,score);
+  const t=Math.max(1,Math.round((Date.now()-t0)/1000)),id=Date.now()+'-'+Math.random().toString(36).slice(2,6),B=loadB();
+  B[cur].push({id,n:$('name').value.trim().slice(0,20),s:score,t,d:Date.now()});sortB(B[cur]);B[cur]=B[cur].slice(0,100);saveB(B);lastId=id;boardTab=cur;
+  const pos=B[cur].findIndex(e=>e.id===id)+1;
+  $('place').textContent=pos&&pos<=10?`ترتيبك ${pos} في لوحة المتصدرين (${fmtT(t)})`:`وقتك ${fmtT(t)}. اقترب من العشرة الأوائل في جولة أخرى!`;
+  const Q=loadQ();Q.push({id,lv:cur,n:$('name').value.trim().slice(0,20),s:score,t});saveQ(Q);
+  drawBoard($('eboard'),cur,false,true);
+  flushQ().then(j=>{if(!j||lastId!==id)return;$('place').textContent=j.pos&&j.pos<=10?`ترتيبك ${j.pos} في لوحة المتصدرين (${fmtT(t)})`:`ترتيبك ${j.pos} من ${j.total} (${fmtT(t)}). اقترب من العشرة الأوائل في جولة أخرى!`;drawBoard($('eboard'),cur,false,true)});
+  const nx=ORDER[ORDER.indexOf(cur)+1];$('up').classList.toggle('hide',!nx);$('up').textContent=nx?'جرّب المستوى '+LV[nx].name:'';show('end');$('final').textContent=score;$('ft').textContent=N;
+  const r=score>=5?['أنت نوخذة!','تعرف البحر وأهله كما يعرفه ربّان السفينة.']:score>=3?['غيص ماهر','نزلت إلى القاع وخرجت بلؤلؤ كثير.']:score>=2?['سيب على ظهر السفينة','بداية طيبة، والبحر يحتاج رحلة أخرى.']:['بحّار في أول رحلة','كل رحلة تبدأ بالدشّة، جرّب جولة جديدة.'];
+  $('rank').textContent=r[0];$('rankNote').textContent=r[1];
+  $('rev').innerHTML=log.map(()=>'<li></li>').join('');
+  [...$('rev').children].forEach((li,j)=>{const l=log[j];li.textContent=(l.good?'✓ ':'✗ ')+l.q+' ';const b=document.createElement('b');b.textContent=l.a;li.appendChild(b)});
+  window.scrollTo({top:0});
+}
+let idle;const resetIdle=()=>{clearTimeout(idle);idle=setTimeout(()=>{if($('start').classList.contains('hide')||$('name').value)goHome()},90000)};
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,resetIdle));resetIdle();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&$('start')&&!$('start').classList.contains('hide')&&!$('name').value){rl=true;location.reload()}})}
+$('rst').onclick=goHome;window.addEventListener('online',()=>flushQ());flushQ();drawLv();drawBoard($('sboard'),boardTab,true);$('name').addEventListener('input',()=>$('nmErr').classList.add('hide'));$('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('name').blur()});$('again').onclick=()=>begin();$('up').onclick=()=>begin(ORDER[ORDER.indexOf(cur)+1]);$('home').onclick=goHome;$('next').onclick=nextQ;$('prev').onclick=prevQ;$('copy').onclick=async()=>{
+  const t=`${$('name').value.trim()}: ${score} من ${N} في المستوى ${LV[cur].name} من «اختبر معلوماتك عن التراث البحري» من حديث السندباد ، تقويم ٢٠٢٧ — دار شراع`;
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='تم النسخ'}catch(e){$('copy').textContent='تعذّر النسخ'}
+  setTimeout(()=>$('copy').textContent='انسخ نتيجتي',1800);
+};
+document.addEventListener('keydown',e=>{
+  if($('play').classList.contains('hide'))return;
+  const n='1234'.indexOf(e.key);const bs=[...$('opts').children];
+  if(n>=0&&bs[n]&&!bs[n].disabled)bs[n].click();
+  else if(e.key==='ArrowRight'&&i>0)prevQ();else if(e.key==='ArrowLeft'&&deck[i].pick!==null)nextQ();else if(e.key==='Enter'&&$('next').classList.contains('show')&&document.activeElement!==$('next'))nextQ();
+});
+}
+</script>
+</body>
+</html>
