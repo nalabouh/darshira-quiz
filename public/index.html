@@ -270,7 +270,7 @@ function drawBoard(el,lv,withTabs,noFetch){
 }
 function askClear(el,lv,withTabs){
   const c=el.querySelector('.clr');c.classList.remove('hide');
-  c.innerHTML=`<span>مسح لوحة المستوى ${LV[lv].name}؟</span><input class="code" type="password" inputmode="numeric" placeholder="الرمز السري" autocomplete="off"><button class="yes">امسح</button><button class="no2">إلغاء</button><span class="msg"></span>`;
+  c.innerHTML=`<span>مسح لوحة المستوى ${LV[lv].name}؟</span><input class="code" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="الرمز السري" autocomplete="off"><button class="yes">امسح</button><button class="no2">إلغاء</button><span class="msg"></span>`;
   const inp=c.querySelector('.code');inp.focus();
   c.querySelector('.yes').onclick=async()=>{
     const m=c.querySelector('.msg');m.textContent='…';
