@@ -96,13 +96,17 @@ footer b{font-family:"Aref Ruqaa",serif;font-size:18px;color:var(--ink);font-wei
 .nm input{font:inherit;font-size:19px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:light-dark(#fffaf0,#0f1f38);color:var(--ink);min-height:52px;-webkit-user-select:text;user-select:text}
 .nm input:focus{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
 .err{color:var(--no);font-weight:600;margin:8px 0 0}
+.rows .row.editing{grid-template-columns:40px minmax(0,1fr)}.row.editing>.s,.row.editing>.t,.row.editing>.pen{display:none}
+.row.editing .n{display:flex;flex-wrap:wrap;gap:6px;align-items:center;white-space:normal;overflow:visible}
+.row.editing .rn{flex:1 1 140px;font-size:16px;padding:8px 10px}.row.editing .n .sv,.row.editing .n .cx{font-size:15px;padding:8px 14px;margin:0;min-height:40px;color:#1b2a44}
+.row.editing .n .sv{background:#c9a24a;color:#1b2a44;border-color:#c9a24a;font-weight:700}.row.editing .n .msg{flex-basis:100%;margin:0}
 .rows.ed .row{grid-template-columns:40px minmax(0,1fr) auto auto auto}.clr button.ed{border-color:var(--ink);color:var(--ink)}.row .rn{-webkit-user-select:text;user-select:text}
 .row .pen{border:0;background:none;font-size:17px;cursor:pointer;padding:2px 6px;margin-inline-start:4px}
 .row .rn{font:inherit;width:9em;max-width:100%;padding:4px 6px;border:1px solid var(--line);border-radius:8px}
 .row .n .sv,.row .n .cx{font:inherit;font-size:13px;margin-inline-start:4px;padding:3px 8px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
 .row .n .msg{font-size:12px;color:#a33;margin-inline-start:6px}
 .edbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(160,120,40,.12);font-size:14px}
-.edbar button{font:inherit;padding:4px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.edbar button{font:inherit;padding:6px 16px;border-radius:8px;border:1px solid #c9a24a;background:#c9a24a;color:#1b2a44;font-weight:700;cursor:pointer}
 .board{margin-top:26px;text-align:start;border-top:1px dashed var(--line);padding-top:18px}
 .bh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .bh h3{font-family:"Aref Ruqaa",serif;font-size:28px;margin:0;-webkit-touch-callout:none}
@@ -294,21 +298,24 @@ function askClear(el,lv,withTabs){
 }
 function editRow(el,lv,withTabs,r,e){
   const nm=r.children[1];if(nm.querySelector('input'))return;
-  nm.innerHTML='<input class="rn" maxlength="20"><button class="sv">حفظ</button><button class="cx">✕</button><span class="msg"></span>';
+  r.classList.add('editing');
+  nm.innerHTML='<input class="rn" maxlength="20" enterkeyhint="done"><button class="sv">حفظ</button><button class="cx">إلغاء</button><span class="msg"></span>';
   const i=nm.querySelector('.rn');i.value=e.n;i.focus();i.select();
   const msg=nm.querySelector('.msg');
-  const save=async()=>{const v=i.value.trim();if(!v){msg.textContent='الاسم فارغ';return}if(v===e.n){drawBoard(el,lv,withTabs,true);return}
-    msg.textContent='…';
+  let busy=false,cancel=false;
+  const save=async()=>{if(busy||cancel)return;const v=i.value.trim();if(!v){msg.textContent='الاسم فارغ';return}if(v===e.n){drawBoard(el,lv,withTabs,true);return}
+    msg.textContent='…';busy=true;
     try{const r2=await fetch(API,{method:'PATCH',headers:{'Content-Type':'application/json','x-admin-code':ADM},body:JSON.stringify({lv,id:e.id,n:v})});
       if(r2.status===401){ADM=null;EDIT=false;msg.textContent='الرمز غير صحيح';return}
       if(r2.status===404){msg.textContent='لم يعد هذا الاسم في اللوحة';return}
       if(!r2.ok)throw 0;const j=await r2.json();RB[lv]=j.top;
       const b=loadB();(b[lv]||[]).forEach(x=>{if(x.id===e.id)x.n=v});saveB(b);
       drawBoard(el,lv,withTabs,true)}
-    catch(err){msg.textContent='تعذّر الحفظ، تأكد من الاتصال'}};
+    catch(err){msg.textContent='تعذّر الحفظ، تأكد من الاتصال'}finally{busy=false}};
   nm.querySelector('.sv').onclick=save;
   i.onkeydown=ev=>{if(ev.key==='Enter')save();if(ev.key==='Escape')drawBoard(el,lv,withTabs,true)};
-  nm.querySelector('.cx').onclick=()=>drawBoard(el,lv,withTabs,true);
+  const cx=nm.querySelector('.cx');cx.addEventListener('pointerdown',()=>{cancel=true});cx.onclick=()=>{cancel=true;drawBoard(el,lv,withTabs,true)};
+  i.addEventListener('change',()=>setTimeout(save,150)); // iPhone keyboard "done" saves too
 }
 function goHome(){ EDIT=false;$('name').value='';$('nmErr').classList.add('hide');lastId=null;drawLv();drawBoard($('sboard'),boardTab,true);show('start');window.scrollTo({top:0}) }
 
