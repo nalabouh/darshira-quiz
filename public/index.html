@@ -96,6 +96,13 @@ footer b{font-family:"Aref Ruqaa",serif;font-size:18px;color:var(--ink);font-wei
 .nm input{font:inherit;font-size:19px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:light-dark(#fffaf0,#0f1f38);color:var(--ink);min-height:52px;-webkit-user-select:text;user-select:text}
 .nm input:focus{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
 .err{color:var(--no);font-weight:600;margin:8px 0 0}
+.rows.ed .row{grid-template-columns:40px minmax(0,1fr) auto auto auto}.clr button.ed{border-color:var(--ink);color:var(--ink)}.row .rn{-webkit-user-select:text;user-select:text}
+.row .pen{border:0;background:none;font-size:17px;cursor:pointer;padding:2px 6px;margin-inline-start:4px}
+.row .rn{font:inherit;width:9em;max-width:100%;padding:4px 6px;border:1px solid var(--line);border-radius:8px}
+.row .n .sv,.row .n .cx{font:inherit;font-size:13px;margin-inline-start:4px;padding:3px 8px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.row .n .msg{font-size:12px;color:#a33;margin-inline-start:6px}
+.edbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(160,120,40,.12);font-size:14px}
+.edbar button{font:inherit;padding:4px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
 .board{margin-top:26px;text-align:start;border-top:1px dashed var(--line);padding-top:18px}
 .bh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .bh h3{font-family:"Aref Ruqaa",serif;font-size:28px;margin:0;-webkit-touch-callout:none}
@@ -261,26 +268,49 @@ function drawBoard(el,lv,withTabs,noFetch){
   const online=RB[lv]!==null,b=loadB(),rows=online?RB[lv].slice(0,10):sortB(b[lv]).slice(0,10);
   el.innerHTML=`<div class="bh"><h3>لوحة المتصدرين</h3>${withTabs?'<div class="tabs">'+ORDER.map(k=>`<button class="tab" data-k="${k}" aria-pressed="${k===lv}">${LV[k].name}</button>`).join('')+'</div>':'<span class="note">المستوى '+LV[lv].name+'</span>'}</div>`+
    (rows.length?'<ol class="rows">'+rows.map(()=>'<li class="row"><span class="p"></span><span class="n"></span><span class="s"></span><span class="t"></span></li>').join('')+'</ol>':'<p class="empty">لا توجد نتائج بعد. كن أول المتصدرين!</p>')+(online?'':'<p class="note off">تعرض اللوحة نتائج هذا الجهاز فقط حتى يعود الاتصال.</p>')+'<div class="clr hide"></div>';
-  el.querySelectorAll('.row').forEach((r,j)=>{const e=rows[j];r.children[0].textContent=j+1;r.children[1].textContent=e.n;r.children[2].textContent=e.s+' / '+N;r.children[3].textContent=fmtT(e.t);if(e.id===lastId)r.classList.add('me')});
+  if(EDIT&&online)el.querySelector('.rows')?.classList.add('ed');
+  el.querySelectorAll('.row').forEach((r,j)=>{const e=rows[j];r.children[0].textContent=j+1;r.children[1].textContent=e.n;r.children[2].textContent=e.s+' / '+N;r.children[3].textContent=fmtT(e.t);if(e.id===lastId)r.classList.add('me');
+    if(EDIT&&online){const bt=document.createElement('button');bt.className='pen';bt.textContent='✏️';bt.setAttribute('aria-label','تعديل الاسم');bt.onclick=()=>editRow(el,lv,withTabs,r,e);r.appendChild(bt)}});
+  if(EDIT&&online){const d=document.createElement('div');d.className='edbar';d.innerHTML='<span>وضع تعديل الأسماء: اضغط ✏️ بجانب الاسم</span><button>تم</button>';d.querySelector('button').onclick=()=>{EDIT=false;drawBoard(el,lv,withTabs,true)};el.appendChild(d)}
   el.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{boardTab=t.dataset.k;drawBoard(el,boardTab,true)});
   const h3=el.querySelector('h3');let lp;
   h3.addEventListener('pointerdown',()=>{lp=setTimeout(()=>askClear(el,lv,withTabs),3000)});
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>h3.addEventListener(ev,()=>clearTimeout(lp)));
-  if(!noFetch)fetchBoard(lv).then(ok=>{if(ok&&el.isConnected&&!el.querySelector('.clr:not(.hide)'))drawBoard(el,lv,withTabs,true)});
+  if(!noFetch)fetchBoard(lv).then(ok=>{if(ok&&el.isConnected&&!el.querySelector('.clr:not(.hide)')&&!el.querySelector('.rn'))drawBoard(el,lv,withTabs,true)});
 }
+let ADM=null,EDIT=false;
 function askClear(el,lv,withTabs){
   const c=el.querySelector('.clr');c.classList.remove('hide');
-  c.innerHTML=`<span>مسح لوحة المستوى ${LV[lv].name}؟</span><input class="code" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="الرمز السري" autocomplete="off"><button class="yes">امسح</button><button class="no2">إلغاء</button><span class="msg"></span>`;
-  const inp=c.querySelector('.code');inp.focus();
+  c.innerHTML=`<span>إدارة لوحة المستوى ${LV[lv].name}</span><input class="code" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="الرمز السري" autocomplete="off"><button class="ed">تعديل الأسماء</button><button class="yes">امسح اللوحة</button><button class="no2">إلغاء</button><span class="msg"></span>`;
+  const inp=c.querySelector('.code');if(ADM)inp.value=ADM;inp.focus();
+  c.querySelector('.ed').onclick=()=>{const m=c.querySelector('.msg');if(!inp.value){m.textContent='أدخل الرمز';return}if(RB[lv]===null){m.textContent='التعديل يحتاج اتصالاً بالإنترنت';return}ADM=inp.value;EDIT=true;drawBoard(el,lv,withTabs,true)};
   c.querySelector('.yes').onclick=async()=>{
     const m=c.querySelector('.msg');m.textContent='…';
     try{const r=await fetch(API+'?lv='+lv,{method:'DELETE',headers:{'x-admin-code':inp.value}});
       if(r.status===401){m.textContent='الرمز غير صحيح';return}if(!r.ok)throw 0;
-      RB[lv]=[];const b=loadB();b[lv]=[];saveB(b);drawBoard(el,lv,withTabs,true);drawLv()}
+      ADM=inp.value;RB[lv]=[];const b=loadB();b[lv]=[];saveB(b);drawBoard(el,lv,withTabs,true);drawLv()}
     catch(e){m.textContent='تعذّر المسح، تأكد من الاتصال'}};
   c.querySelector('.no2').onclick=()=>c.classList.add('hide');
 }
-function goHome(){ $('name').value='';$('nmErr').classList.add('hide');lastId=null;drawLv();drawBoard($('sboard'),boardTab,true);show('start');window.scrollTo({top:0}) }
+function editRow(el,lv,withTabs,r,e){
+  const nm=r.children[1];if(nm.querySelector('input'))return;
+  nm.innerHTML='<input class="rn" maxlength="20"><button class="sv">حفظ</button><button class="cx">✕</button><span class="msg"></span>';
+  const i=nm.querySelector('.rn');i.value=e.n;i.focus();i.select();
+  const msg=nm.querySelector('.msg');
+  const save=async()=>{const v=i.value.trim();if(!v){msg.textContent='الاسم فارغ';return}if(v===e.n){drawBoard(el,lv,withTabs,true);return}
+    msg.textContent='…';
+    try{const r2=await fetch(API,{method:'PATCH',headers:{'Content-Type':'application/json','x-admin-code':ADM},body:JSON.stringify({lv,id:e.id,n:v})});
+      if(r2.status===401){ADM=null;EDIT=false;msg.textContent='الرمز غير صحيح';return}
+      if(r2.status===404){msg.textContent='لم يعد هذا الاسم في اللوحة';return}
+      if(!r2.ok)throw 0;const j=await r2.json();RB[lv]=j.top;
+      const b=loadB();(b[lv]||[]).forEach(x=>{if(x.id===e.id)x.n=v});saveB(b);
+      drawBoard(el,lv,withTabs,true)}
+    catch(err){msg.textContent='تعذّر الحفظ، تأكد من الاتصال'}};
+  nm.querySelector('.sv').onclick=save;
+  i.onkeydown=ev=>{if(ev.key==='Enter')save();if(ev.key==='Escape')drawBoard(el,lv,withTabs,true)};
+  nm.querySelector('.cx').onclick=()=>drawBoard(el,lv,withTabs,true);
+}
+function goHome(){ EDIT=false;$('name').value='';$('nmErr').classList.add('hide');lastId=null;drawLv();drawBoard($('sboard'),boardTab,true);show('start');window.scrollTo({top:0}) }
 
 const HERO=[['004','50% 60%'],['063','50% 55%'],['013','50% 45%'],['051','50% 50%'],['089','50% 30%'],['115','50% 60%'],['103','50% 55%'],['077','50% 60%'],['019','50% 50%'],['153','50% 55%'],['069','50% 50%'],['141','50% 40%']];
 {const el=$('hero');el.innerHTML=HERO.map(([p,o],j)=>`<img src="img/w/${p}.jpg" alt="" style="object-position:${o}"${j?' loading="lazy"':''}>`).join('')+'<div class="dots">'+HERO.map(()=>'<i></i>').join('')+'</div>';

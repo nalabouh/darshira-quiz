@@ -2,6 +2,7 @@
 // GET    /api/scores?lv=easy            -> { top: [...10] }
 // POST   /api/scores {id,lv,n,s,t}      -> { top, pos, total }
 // DELETE /api/scores?lv=easy  (header x-admin-code = ADMIN_CODE env var)
+// PATCH  /api/scores {lv,id,n}    rename one player (header x-admin-code)
 import { getStore } from "@netlify/blobs";
 
 const LEVELS = ["easy", "normal", "hard"];
@@ -52,6 +53,21 @@ export default async (req, context) => {
     if (!LEVELS.includes(lv)) return json({ error: "level" }, 400);
     await store.setJSON(lv, []);
     return json({ ok: true });
+  }
+
+  if (req.method === "PATCH") {
+    const code = req.headers.get("x-admin-code") || "";
+    if (!process.env.ADMIN_CODE || code !== process.env.ADMIN_CODE) return json({ error: "code" }, 401);
+    let b; try { b = await req.json(); } catch { return json({ error: "body" }, 400); }
+    const lv = b.lv, id = String(b.id || "");
+    const n = String(b.n || "").replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, 20);
+    if (!LEVELS.includes(lv) || !id || !n) return json({ error: "invalid" }, 400);
+    const list = (await store.get(lv, { type: "json" })) || [];
+    const e = list.find(x => x.id === id);
+    if (!e) return json({ error: "notfound" }, 404);
+    e.n = n;
+    await store.setJSON(lv, list);
+    return json({ ok: true, top: list.slice(0, TOP).map(pub) });
   }
 
   return json({ error: "method" }, 405);
